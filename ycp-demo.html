@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YCP — кофе и еда на Мясницкой</title>
+<meta name="description" content="Кофейня YCP: завтраки весь день, кофе на зерне и кухня с 8 утра. Мясницкая, 13с21 и Летниковская, 6к2.">
+<style>
+  :root {
+    --ink: #14110c;
+    --cream: #f6f1e5;
+    --muted: #6f6656;
+    --yellow: #f5c518;
+    --line: rgba(20, 17, 12, .16);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    scroll-snap-type: y mandatory;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+
+  .slide {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(72px, 9vh, 110px) 0 clamp(56px, 7vh, 84px);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    overflow: hidden;
+  }
+
+  .wrap { width: min(1200px, 100% - 44px); margin-inline: auto; }
+
+  /* верхняя панель */
+  .top {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 22px;
+    color: var(--cream);
+    transition: color .35s ease;
+  }
+
+  .top.on-light { color: var(--ink); }
+
+  .logo { font-family: "Arial Black", Impact, sans-serif; font-size: 22px; letter-spacing: -.02em; }
+
+  .logo b { color: var(--yellow); }
+
+  .top-phone { margin-left: auto; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+
+  /* точки */
+  .dots {
+    position: fixed;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    color: rgba(246, 241, 229, .9);
+    mix-blend-mode: difference;
+  }
+
+  .dots button {
+    width: 7px; height: 7px; padding: 0;
+    border: 1px solid currentColor; border-radius: 50%;
+    background: transparent; opacity: .5; cursor: pointer;
+  }
+
+  .dots button.on { background: currentColor; opacity: 1; }
+
+  /* обложка */
+  .cover { background: #17140f; color: var(--cream); }
+
+  .cover-img {
+    position: absolute; inset: 0;
+    background-image: url("https://avatars.mds.yandex.net/get-maps-adv-crm/3888992/2a00000182680f25f901ea716561a6a28049/landing_background");
+    background-size: cover;
+    background-position: center;
+    filter: saturate(.85) brightness(.6);
+    transform: scale(1.03);
+  }
+
+  .cover::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(10, 9, 7, .5) 0%, rgba(10, 9, 7, .3) 40%, rgba(10, 9, 7, .92) 100%);
+  }
+
+  .cover .wrap { position: relative; z-index: 2; }
+
+  .kicker { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; opacity: .8; }
+
+  .cover h1 {
+    margin: 18px 0 0;
+    font-family: "Arial Black", Impact, sans-serif;
+    font-size: clamp(88px, 20vw, 260px);
+    line-height: .82;
+    letter-spacing: -.05em;
+  }
+
+  .cover h1 span { color: var(--yellow); }
+
+  .cover .lead { max-width: 42ch; margin: 24px 0 0; font-size: clamp(15px, 1.5vw, 18px); line-height: 1.65; opacity: .92; }
+
+  .cover .meta {
+    display: flex; flex-wrap: wrap; gap: 10px 28px;
+    margin-top: 30px; padding-top: 16px;
+    border-top: 1px solid rgba(246, 241, 229, .25);
+    font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .8;
+  }
+
+  .scroll-hint {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 30px;
+    font-size: 11px; letter-spacing: .24em; text-transform: uppercase; opacity: .65;
+  }
+
+  .scroll-hint i { display: block; width: 42px; height: 1px; background: currentColor; animation: slide 2.2s ease-in-out infinite; }
+
+  @keyframes slide {
+    0%, 100% { transform: translateX(0); opacity: .4; }
+    50% { transform: translateX(10px); opacity: 1; }
+  }
+
+  /* заголовки */
+  .num { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; color: var(--muted); }
+
+  h2 {
+    margin: 14px 0 0;
+    font-family: "Arial Black", Impact, sans-serif;
+    font-size: clamp(32px, 5vw, 64px);
+    line-height: .98;
+    letter-spacing: -.03em;
+  }
+
+  .sub { margin: 14px 0 0; max-width: 52ch; font-size: 14.5px; line-height: 1.7; color: var(--muted); }
+
+  /* о нас */
+  .about { display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(26px, 5vw, 64px); align-items: center; }
+
+  .about-photo { position: relative; border-radius: 6px; overflow: hidden; background: #e6dfd0; }
+
+  .about-photo img { width: 100%; height: clamp(240px, 40vh, 420px); object-fit: cover; }
+
+  .about-photo figcaption {
+    position: absolute; left: 14px; bottom: 12px;
+    padding: 6px 10px; border-radius: 4px;
+    background: rgba(10, 9, 7, .62); color: var(--cream);
+    font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
+
+  .stat { padding-top: 12px; border-top: 2px solid var(--ink); }
+
+  .stat b { display: block; font-family: "Arial Black", Impact, sans-serif; font-size: clamp(24px, 3vw, 36px); letter-spacing: -.03em; }
+
+  .stat span { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+  /* меню */
+  .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 26px; }
+
+  .dish { display: flex; flex-direction: column; }
+
+  .dish .ph {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 6px;
+    overflow: hidden;
+    background: linear-gradient(140deg, #eae3d4, #d9d0bd);
+  }
+
+  .dish .ph img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform .8s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  .dish:hover .ph img { transform: scale(1.06); }
+
+  .dish-body { padding-top: 12px; }
+
+  .dish h3 { margin: 0; font-size: 15.5px; line-height: 1.3; }
+
+  .dish p { margin: 5px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+
+  .dish .price {
+    display: inline-block;
+    margin-top: 9px;
+    font-family: "Arial Black", Impact, sans-serif;
+    font-size: 15px;
+  }
+
+  /* коллаж */
+  .collage {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 24px;
+    height: clamp(360px, 54vh, 540px);
+  }
+
+  .tile {
+    position: relative;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #e6dfd0;
+  }
+
+  .tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .9s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  .tile:hover img { transform: scale(1.05); }
+
+  .tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(10, 9, 7, 0) 38%, rgba(10, 9, 7, .74) 100%);
+  }
+
+  .tile-info {
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    bottom: 13px;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    color: #fbf7ee;
+  }
+
+  .tile-info h3 { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.25; }
+
+  .tile-info span {
+    font-family: "Arial Black", Impact, sans-serif;
+    font-size: 14.5px;
+    white-space: nowrap;
+  }
+
+  .tile-a { grid-column: span 2; grid-row: span 2; }
+  .tile-a .tile-info h3 { font-size: clamp(17px, 1.6vw, 21px); }
+  .tile-a .tile-info span { font-size: clamp(17px, 1.6vw, 21px); }
+  .tile-d { grid-column: span 2; }
+
+  .collage-note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 26px;
+    margin-top: 16px;
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* адреса */
+  .addr { background: var(--ink); color: var(--cream); }
+
+  .addr .num { color: rgba(246, 241, 229, .55); }
+
+  .addr .sub { color: rgba(246, 241, 229, .6); }
+
+  .places { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 30px; }
+
+  .place {
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 26px;
+    border: 1px solid rgba(246, 241, 229, .22);
+    border-radius: 6px;
+  }
+
+  .place b { font-family: "Arial Black", Impact, sans-serif; font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -.02em; }
+
+  .place span { font-size: 13.5px; line-height: 1.7; color: rgba(246, 241, 229, .66); }
+
+  .place a {
+    margin-top: auto; align-self: flex-start;
+    color: var(--yellow);
+    font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    border-bottom: 1px solid rgba(245, 197, 24, .45);
+  }
+
+  /* финал */
+  .final { background: var(--yellow); }
+
+  .final .big {
+    margin: 18px 0 0;
+    font-family: "Arial Black", Impact, sans-serif;
+    font-size: clamp(38px, 8.4vw, 118px);
+    line-height: .92;
+    letter-spacing: -.04em;
+  }
+
+  .final .big a { border-bottom: clamp(3px, .5vw, 6px) solid var(--ink); }
+
+  .final .rowline {
+    display: flex; flex-wrap: wrap; gap: 12px 32px;
+    margin-top: 32px; padding-top: 16px;
+    border-top: 2px solid var(--ink);
+    font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase;
+  }
+
+  .final .rowline a { border-bottom: 1px solid rgba(20, 17, 12, .45); }
+
+  @media (max-width: 1000px) {
+    .menu-grid { grid-template-columns: repeat(2, 1fr); }
+    .collage { height: auto; grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+    .tile { aspect-ratio: 4 / 3; }
+    .tile-a { grid-column: span 2; grid-row: auto; aspect-ratio: 3 / 2; }
+    .tile-d { grid-column: span 2; aspect-ratio: 16 / 9; }
+  }
+
+  @media (max-width: 900px) {
+    body { scroll-snap-type: y proximity; }
+    .about { grid-template-columns: 1fr; }
+    .places { grid-template-columns: 1fr; }
+    .dots { display: none; }
+    .stats { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (max-width: 560px) {
+    .menu-grid { grid-template-columns: 1fr; }
+    .slide { padding: 78px 0 48px; }
+    .collage { grid-template-columns: 1fr; }
+    .tile, .tile-a, .tile-d { grid-column: span 1; aspect-ratio: 4 / 3; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .scroll-hint i { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top" id="top">
+  <a class="logo" href="#cover">YCP<b>.</b></a>
+  <a class="top-phone" href="tel:+79255750577">+7 925 575-05-77</a>
+</div>
+
+<div class="dots" id="dots">
+  <button type="button" data-i="0" class="on" aria-label="Обложка"></button>
+  <button type="button" data-i="1" aria-label="О нас"></button>
+  <button type="button" data-i="2" aria-label="Меню"></button>
+  <button type="button" data-i="3" aria-label="Ещё меню"></button>
+  <button type="button" data-i="4" aria-label="Адреса"></button>
+  <button type="button" data-i="5" aria-label="Контакты"></button>
+</div>
+
+<section class="slide cover" id="cover">
+  <div class="cover-img"></div>
+  <div class="wrap">
+    <p class="kicker">Кофе и еда · Мясницкая · с 2019 года</p>
+    <h1>YCP<span>.</span></h1>
+    <p class="lead">Завтраки весь день, кофе на зерне и кухня, которая работает с восьми утра. Два зала в центре — на Мясницкой и на Летниковской.</p>
+    <div class="meta">
+      <span>Пн—Пт 8:00—22:00</span>
+      <span>Сб—Вс 10:00—22:00</span>
+      <span>Мясницкая, 13с21</span>
+    </div>
+  </div>
+  <div class="wrap"><div class="scroll-hint">Листайте <i></i></div></div>
+</section>
+
+<section class="slide" id="about">
+  <div class="wrap about">
+    <div>
+      <p class="num">01 — О нас</p>
+      <h2>Кофе без пафоса,<br>еда каждый день</h2>
+      <p class="sub">YCP — про зерно, обжаренное небольшими партиями, и кухню, которая не пытается удивить, а просто хорошо кормит. Завтраки с утра до вечера, супы, горячее. В зале можно работать — с ноутбуком не гоним.</p>
+      <div class="stats">
+        <div class="stat"><b>2</b><span>зала в центре</span></div>
+        <div class="stat"><b>8:00</b><span>открываемся</span></div>
+        <div class="stat"><b>40</b><span>мест на Мясницкой</span></div>
+      </div>
+    </div>
+    <figure class="about-photo" style="margin: 0;">
+      <img src="https://avatars.mds.yandex.net/get-sprav-posts/21765504/2a000001a17318e9814baf9c30d31b0e770b/XL" alt="Комбо-завтрак в YCP" decoding="async" referrerpolicy="no-referrer">
+      <figcaption>Комбо-завтрак — 750 ₽ до 12:00</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide" id="menu">
+  <div class="wrap">
+    <p class="num">02 — Меню</p>
+    <h2>Горячее и кухня</h2>
+    <div class="menu-grid">
+        <article class="dish">
+          <div class="ph"><img src="https://avatars.mds.yandex.net/get-sprav-products/13944716/2a0000019b9835f71dc0dc853e893bb643fb/XXL" alt="Бифштекс со скремблом" decoding="async" referrerpolicy="no-referrer"></div>
+          <div class="dish-body">
+            <h3>Бифштекс со скремблом</h3>
+            <p>Сочный бифштекс на воздушной бриоши, луковый джем и мусс из пармезана</p>
+            <span class="price">920 ₽</span>
+          </div>
+        </article>
+        <article class="dish">
+          <div class="ph"><img src="https://avatars.mds.yandex.net/get-sprav-products/17700615/2a0000019b983988a2f78886aafa28817c05/XXL" alt="Котлеты из чечевицы" decoding="async" referrerpolicy="no-referrer"></div>
+          <div class="dish-body">
+            <h3>Котлеты из чечевицы</h3>
+            <p>Соус ромеско, кускус с зеленью</p>
+            <span class="price">700 ₽</span>
+          </div>
+        </article>
+        <article class="dish">
+          <div class="ph"><img src="https://avatars.mds.yandex.net/get-sprav-products/19253181/2a0000019b9838a34818507d84f0c81fa354/XXL" alt="Куриный бульон" decoding="async" referrerpolicy="no-referrer"></div>
+          <div class="dish-body">
+            <h3>Куриный бульон</h3>
+            <p>Яйцо, фенхель, томаты и паста птитим</p>
+            <span class="price">650 ₽</span>
+          </div>
+        </article>
+        <article class="dish">
+          <div class="ph"><img src="https://avatars.mds.yandex.net/get-sprav-products/17700615/2a0000019b98331defce69765c5a579cca4f/XXL" alt="Омлет с камамбером" decoding="async" referrerpolicy="no-referrer"></div>
+          <div class="dish-body">
+            <h3>Омлет с камамбером</h3>
+            <p>Яйца и сливки, печёный перец рамиро</p>
+            <span class="price">850 ₽</span>
+          </div>
+        </article>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="more">
+  <div class="wrap">
+    <p class="num">03 — Завтраки и десерты</p>
+    <h2>Утро в YCP</h2>
+    <div class="collage">
+      <figure class="tile tile-a" style="margin: 0;">
+        <img src="https://avatars.mds.yandex.net/get-sprav-products/17700615/2a0000019b98331defce69765c5a579cca4f/XXL" alt="Омлет с каменным перцем и камамбером" decoding="async" referrerpolicy="no-referrer">
+        <figcaption class="tile-info"><h3>Омлет с камамбером</h3><span>850 ₽</span></figcaption>
+      </figure>
+      <figure class="tile tile-b" style="margin: 0;">
+        <img src="https://avatars.mds.yandex.net/get-sprav-products/17712810/2a0000019b983074376fa08effe767aece19/XXL" alt="Творожный кейк с клубникой" decoding="async" referrerpolicy="no-referrer">
+        <figcaption class="tile-info"><h3>Творожный кейк</h3><span>680 ₽</span></figcaption>
+      </figure>
+      <figure class="tile tile-c" style="margin: 0;">
+        <img src="https://avatars.mds.yandex.net/get-sprav-products/3912342/2a0000019e65fd25ef5f80726065f056c756/XXL" alt="Кофе в дрипах" decoding="async" referrerpolicy="no-referrer">
+        <figcaption class="tile-info"><h3>Кофе в дрипах</h3><span>690 ₽</span></figcaption>
+      </figure>
+      <figure class="tile tile-d" style="margin: 0;">
+        <img src="https://avatars.mds.yandex.net/get-sprav-products/2899371/2a00000192cd2844ab575ff68e0357512f1f/XXL" alt="Чизкейк Сан Себастьян" decoding="async" referrerpolicy="no-referrer">
+        <figcaption class="tile-info"><h3>Чизкейк Сан Себастьян</h3><span>580 ₽</span></figcaption>
+      </figure>
+    </div>
+    <div class="collage-note">
+      <span>Комбо-завтрак — 750 ₽ до 12:00</span>
+      <span>Дениш с клубникой — 580 ₽</span>
+      <span>Фильтр дня — 320 ₽</span>
+    </div>
+  </div>
+</section>
+
+<section class="slide addr" id="places">
+  <div class="wrap">
+    <p class="num">04 — Адреса</p>
+    <h2>Два зала в центре</h2>
+    <div class="places">
+      <div class="place">
+        <b>Мясницкая, 13с21</b>
+        <span>Основной зал, 40 посадочных мест.<br>Метро Чистые пруды — 4 минуты пешком.<br>Пн—Пт 8:00—22:00 · Сб—Вс 10:00—22:00</span>
+        <a href="https://yandex.ru/maps/?text=Москва,%20Мясницкая%20улица,%2013с21" target="_blank" rel="noopener">Построить маршрут →</a>
+      </div>
+      <div class="place">
+        <b>Летниковская, 6к2</b>
+        <span>Второй зал и кофе с собой.<br>Метро Третьяковская — 7 минут пешком.<br>Пн—Пт 8:00—21:00</span>
+        <a href="https://yandex.ru/maps/?text=Москва,%20Летниковская%20улица,%206к2" target="_blank" rel="noopener">Построить маршрут →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide final" id="contacts">
+  <div class="wrap">
+    <p class="num" style="color: rgba(20,17,12,.62)">05 — Контакты</p>
+    <div class="big"><a href="tel:+79255750577">+7 925 575-05-77</a></div>
+    <div class="rowline">
+      <a href="https://t.me/yourcoffeeplace" target="_blank" rel="noopener">Предзаказ в Telegram</a>
+      <span>Мясницкая, 13с21</span>
+      <span>Летниковская, 6к2</span>
+      <span>Пн—Пт 8:00—22:00</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  const dots = [...document.querySelectorAll(".dots button")];
+  const top = document.getElementById("top");
+
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => slides[Number(dot.dataset.i)].scrollIntoView({ behavior: "smooth" }));
+  });
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+
+      const i = slides.indexOf(entry.target);
+      dots.forEach((dot, k) => dot.classList.toggle("on", k === i));
+      top.classList.toggle("on-light", entry.target.id !== "places" && entry.target.id !== "cover");
+    });
+  }, { threshold: 0.55 });
+
+  slides.forEach((slide) => io.observe(slide));
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+
+    const current = slides.findIndex((slide) => slide.getBoundingClientRect().top > -window.innerHeight / 2);
+    const next = event.key === "ArrowDown" ? current : current - 2;
+    if (slides[next]) {
+      event.preventDefault();
+      slides[next].scrollIntoView({ behavior: "smooth" });
+    }
+  });
+</script>
+</body>
+</html>
